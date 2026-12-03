@@ -82,6 +82,8 @@ b.key { color:var(--key); font-weight:800; }
   function recordAnswer(id, correct) { update(L.recordAnswer(P, id, correct)); }
   function reportBtn(id) { return '<button class="small sub" data-act="report" data-id="' + esc(id) + '">間違いをメモ</button>'; }
   function items(q) { return q.items || []; }
+  // 記述は文字列（模擬試験）と {label, text} の両形式に対応
+  function itemHtml(it) { return '<p>' + (typeof it === 'string' ? it : esc(it.label) + '　' + it.text) + '</p>'; }
 
   // ---------- 共通：1問ずつ即採点するランナー ----------
   function startRun(ids, opts) {
@@ -90,7 +92,7 @@ b.key { color:var(--key); font-weight:800; }
   }
   function renderQ(q, kind, picked, showResult) {
     var h = '<div class="q">' + q.stem + '</div>';
-    h += '<div class="items">' + items(q).map(function (it) { return '<p>' + esc(it.label) + '　' + it.text + '</p>'; }).join('') + '</div>';
+    h += '<div class="items">' + items(q).map(itemHtml).join('') + '</div>';
     h += q.choices.map(function (c, k) {
       var cls = 'choice';
       if (showResult) { if (k + 1 === q.answer) cls += ' right'; else if (picked === k + 1) cls += ' wrong'; }
@@ -377,7 +379,7 @@ b.key { color:var(--key); font-weight:800; }
     var n = 0;
     ex.mc.forEach(function (q) {
       n++; var a = v.answers[q.id];
-      h += '<div class="card"><div class="mute">問' + n + '（四肢択一）</div><div class="q">' + q.stem + '</div><div class="items">' + items(q).map(function (it) { return '<p>' + esc(it.label) + '　' + it.text + '</p>'; }).join('') + '</div>';
+      h += '<div class="card"><div class="mute">問' + n + '（四肢択一）</div><div class="q">' + q.stem + '</div><div class="items">' + items(q).map(itemHtml).join('') + '</div>';
       q.choices.forEach(function (c, k) { h += '<button class="choice' + (a === k + 1 ? ' sel' : '') + '" data-act="exam-pick" data-id="' + q.id + '" data-v="' + (k + 1) + '">' + (k + 1) + '. ' + esc(c) + '</button>'; });
       h += '</div>';
     });
